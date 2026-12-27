@@ -1,0 +1,51 @@
+[package]
+name = "gffcompare"
+kind = "tool"
+version = "0.12.10"
+release = 1
+license = "Apache-2.0"
+main = "src/main.taf"
+
+[repository]
+url = "https://github.com/taffish/gffcompare"
+
+[command]
+name = "taf-gffcompare"
+
+[runtime]
+pipe = true
+command_mode = true
+
+[container]
+image = "ghcr.io/taffish/gffcompare:0.12.10-r1"
+dockerfile = "docker/Dockerfile"
+build_platforms = "linux/amd64,linux/arm64"
+
+[meta]
+domain = "bio"
+categories = ["genome-annotation", "gff", "gtf"]
+keywords = ["GffCompare", "trmap", "GFF3", "GTF", "BED", "transcript comparison"]
+description = "GffCompare compares and combines transcript annotations. trmap reports overlaps with a reference."
+
+[upstream]
+name = "GffCompare"
+type = "github"
+repo = "gpertea/gffcompare"
+homepage = "https://github.com/gpertea/gffcompare"
+manual = "https://github.com/gpertea/gffcompare/blob/v0.12.10/README.md"
+release_url = "https://github.com/gpertea/gffcompare/releases/tag/v0.12.10"
+downloads = "https://github.com/gpertea/gffcompare/releases/download/v0.12.10/gffcompare-0.12.10.tar.gz"
+version = "0.12.10"
+commit = "8f1bca369cdbf8d4a3beca8eea19ef55986f67de"
+license = "MIT"
+citation = "Pertea G and Pertea M (2020). GFF Utilities: GffRead and GffCompare. F1000Research 9, 304."
+doi = "10.12688/f1000research.23297.2"
+pmid = "32489650"
+watch = "tags"
+strip_prefix = "v"
+
+[smoke]
+backend = "docker"
+timeout = 60
+exist = ["gffcompare", "trmap", "bash", "grep", "mktemp"]
+test = ["set -eu; cd \"$(mktemp -d)\"; gffcompare --version >v 2>&1; grep -Fx 'gffcompare v0.12.10' v; gffcompare --help >h 2>&1; grep -F -- '--strict-match' h; trmap --help >t 2>&1; grep -F 'trmap v0.12.9' t; grep -F -- '--self' t", "set -eu; cd \"$(mktemp -d)\"; printf 'unit0\\ttoy\\texon\\t1\\t50\\t.\\t+\\t.\\tgene_id \"g\"; transcript_id \"r1\";\\n' > r.gtf; printf 'unit0\\ttoy\\texon\\t1\\t50\\t.\\t+\\t.\\tgene_id \"q\"; transcript_id \"q1\";\\n' > q.gtf; gffcompare -r r.gtf -o out q.gtf; test -s out.stats; grep -F 'transcript_id \"q1\"' out.annotated.gtf; grep -F 'class_code \"=\"' out.annotated.gtf; grep -F 'q1' out.q.gtf.tmap; trmap -S r.gtf q.gtf > hits; grep -F 'q1' hits; grep -F 'r1:100.0' hits"]

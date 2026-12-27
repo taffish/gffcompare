@@ -1,0 +1,2 @@
+<taf-app:container:ghcr.io/taffish/gffcompare:0.12.10-r1>
+gffcompare ::*ARGV*::
