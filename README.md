@@ -1,14 +1,39 @@
-# GffCompare 0.12.10-r1 for TAFFISH
+# GffCompare
 
-Use `taf-gffcompare` to compare annotation files with a reference, combine
-several files, or report overlaps with `trmap`. Both programs run from
-the same [GffCompare v0.12.10 release](https://github.com/gpertea/gffcompare/releases/tag/v0.12.10).
-This package adds a TAFFISH launcher and a Linux image. It preserves the
-upstream programs, including the limitations below.
+GffCompare compares transcript annotations against a reference and can combine multiple annotation files into one GTF.
 
-## Install and choose an entry point
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-After the package appears in your TAFFISH index, install the exact version.
+**TAFFISH Tool** · `gffcompare` · `0.12.10-r1` · [Upstream](https://github.com/gpertea/gffcompare) · [TAFFISH Hub](https://taffish.github.io/en/apps/gffcompare/0.12.10-r1/)
+
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
+
+## Installation
+
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
+
+Container platforms: `linux/amd64`, `linux/arm64`.
+
+```sh
+taf update
+taf install gffcompare 0.12.10-r1
+```
+
+## Quick Start
+
+Place copies of the reference `r.gtf` and grouped query `q.gtf` in a fresh writable directory. Reserve `out` as a new output prefix.
+
+```sh
+taf-gffcompare-v0.12.10-r1 -r r.gtf -o out q.gtf
+```
+
+Check `out.annotated.gtf` for query IDs, `cmp_ref` and `class_code`, then compare the row counts with `out.stats`.
+
+## Usage
+
+### Install and choose an entry point
+
+Install the exact version from the TAFFISH Index.
 
 ```sh
 taf install gffcompare 0.12.10-r1
@@ -43,7 +68,8 @@ taf-gffcompare --compile -r r.gtf -o spaced "'q space.gtf'"
 taf-gffcompare -r r.gtf -o spaced "'q space.gtf'"
 ```
 
-## Compare or combine files
+<details>
+<summary>Compare or combine files</summary>
 
 Work with copies in a **fresh writable directory**. Keep original files
 outside the output area. In the examples, `r.gtf` is the reference,
@@ -79,7 +105,7 @@ same single file in annotation mode with `--strict-match` and no
 duplicate filtering retained both IDs. Check the input IDs against the
 annotation and maps before using a combined file.
 
-### Interpret strict matches
+#### Interpret strict matches
 
 Check the original endpoints, the “Matching transcripts” count in
 `.stats` and the class codes and map rows separately. For the two-exon
@@ -98,7 +124,7 @@ With strict mode off, the ten-base shift and `-e 1` gave one match and
 shift and `~` for the ten-base shift. An `=` can therefore hide a
 difference in endpoints.
 
-### Map and debug files
+#### Map and debug files
 
 GffCompare normally puts `out.q.gtf.tmap` and, with a usable reference,
 `out.q.gtf.refmap` **beside the query file**, even with a prefix in a
@@ -122,7 +148,7 @@ debug files. Discard the failed results. Keep the inputs and `-Q`, omit
 the original reference counts. Adding `-R` limits the reference set to
 overlaps. Removing `-Q` changes the query set.
 
-### Optional user-supplied files
+#### Optional user-supplied files
 
 ```sh
 taf-gffcompare -s seq.fa -r r.gtf -T -o named q.gtf
@@ -151,7 +177,9 @@ No database, model, remote lookup or automatic data download is needed.
 Keep inputs inside the mounted working directory or explicitly bind an
 external directory read-only at the path you pass to the program.
 
-## List overlaps with trmap
+</details>
+
+### List overlaps with trmap
 
 Use grouped GFF/GTF records with exons directly after the parent record,
 or BED files named with the `.bed` suffix. Use a **named query file**.
@@ -172,22 +200,37 @@ takes exactly **one named file** and skips identical IDs. Passing no file
 or passing two files is invalid and can crash the program. Discard failed
 results and rerun with one file.
 
-## Check for upstream failures
+### TAFFISH help
 
-| Condition | Observed effect and safer practice |
-| --- | --- |
-| `trmap` with query `-` | A valid input stream can crash the program. Save the query to a named file first and discard failed output. |
-| `trmap -J` | Five tab-separated fields were observed. The gene-count field advertised in help is absent. Parse the five fields as query ID, location, overlaps, gene list and junctions. Verify field counts and IDs. |
-| `trmap -J` on a sequence absent from the reference | The query can disappear with exit 0. Check sequence coverage and reconcile the reported IDs with the query file. |
-| `trmap --self -J` with overlapping records lacking gene names | This can crash. Avoid that combination or use a copy with verified `gene_name` attributes on all records. |
-| Empty inputs | Both programs can exit 0. An empty reference can switch GffCompare to combined output. Check parsed record counts, output names and IDs. |
-| Malformed query lines | `gffcompare` and `trmap -T` can silently skip a bad line among valid records or exit 0 with no usable records. A file containing only `bad_record` left empty combined and tracking files and `nan` in GffCompare statistics. The trmap table was empty. Check format and grouping first, then reconcile counts and IDs. Correct the input copy and rerun in a clean directory. |
-| Reused names, missing inputs or output errors | Both programs can truncate files before completion, including inputs on path collisions. A dotted GffCompare `-o` value can be used directly as the statistics filename. Use an extension-free prefix and keep all input, `-j`, `-o` and `-t` paths distinct. |
-| Full output device | Both programs can lose writes without a diagnostic and exit 0. This affected GffCompare statistics or combined GTF and trmap `-o` or `-t` output. Statistics even claimed one record written when the combined file could not receive it. Check space in advance, read back each file and verify counts and IDs. Rerun from intact copies in a fresh directory with sufficient space. |
+```sh
+taf-gffcompare-v0.12.10-r1 --help
+```
 
-## Containers and validation
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/gffcompare/0.12.10-r1/) for the original help and, where available, structured guides, parameters and command previews.
 
-Use a locally available candidate image or, after publication, the
+## Inputs and Outputs
+
+Use grouped GTF or GFF3 records and an output prefix without an extension. The prefix identifies the GTF, statistics, tracking and loci files. When generated, `.tmap` and `.refmap` files go beside the query files.
+
+## Technical Details
+
+Release: [v0.12.10-r1](https://github.com/taffish/gffcompare/tree/v0.12.10-r1) · [Package manifest](https://github.com/taffish/gffcompare/blob/564ff15a78085fded73486516b4f920952caf443/taffish.toml) · Image: `ghcr.io/taffish/gffcompare:0.12.10-r1`
+
+<details>
+<summary>Package overview</summary>
+
+Use `taf-gffcompare` to compare annotation files with a reference, combine
+several files, or report overlaps with `trmap`. Both programs run from
+the same [GffCompare v0.12.10 release](https://github.com/gpertea/gffcompare/releases/tag/v0.12.10).
+This package adds a TAFFISH launcher and a Linux image. It preserves the
+upstream programs, including the limitations below.
+
+</details>
+
+<details>
+<summary>Containers and validation</summary>
+
+Use a locally available image or the
 versioned image `ghcr.io/taffish/gffcompare:0.12.10-r1`. Select one
 installed backend as needed.
 
@@ -214,7 +257,30 @@ ordinary-user permission tests and mounted output readback. They cover
 command behavior and packaging. They do not assess biological accuracy
 or production scale.
 
-## Source and licenses
+</details>
+
+## Troubleshooting
+
+### Check for upstream failures
+
+| Condition | Observed effect and safer practice |
+| --- | --- |
+| `trmap` with query `-` | A valid input stream can crash the program. Save the query to a named file first and discard failed output. |
+| `trmap -J` | Five tab-separated fields were observed. The gene-count field advertised in help is absent. Parse the five fields as query ID, location, overlaps, gene list and junctions. Verify field counts and IDs. |
+| `trmap -J` on a sequence absent from the reference | The query can disappear with exit 0. Check sequence coverage and reconcile the reported IDs with the query file. |
+| `trmap --self -J` with overlapping records lacking gene names | This can crash. Avoid that combination or use a copy with verified `gene_name` attributes on all records. |
+| Empty inputs | Both programs can exit 0. An empty reference can switch GffCompare to combined output. Check parsed record counts, output names and IDs. |
+| Malformed query lines | `gffcompare` and `trmap -T` can silently skip a bad line among valid records or exit 0 with no usable records. A file containing only `bad_record` left empty combined and tracking files and `nan` in GffCompare statistics. The trmap table was empty. Check format and grouping first, then reconcile counts and IDs. Correct the input copy and rerun in a clean directory. |
+| Reused names, missing inputs or output errors | Both programs can truncate files before completion, including inputs on path collisions. A dotted GffCompare `-o` value can be used directly as the statistics filename. Use an extension-free prefix and keep all input, `-j`, `-o` and `-t` paths distinct. |
+| Full output device | Both programs can lose writes without a diagnostic and exit 0. This affected GffCompare statistics or combined GTF and trmap `-o` or `-t` output. Statistics even claimed one record written when the combined file could not receive it. Check space in advance, read back each file and verify counts and IDs. Rerun from intact copies in a fresh directory with sufficient space. |
+
+## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: MIT.
+
+### Source and licenses
 
 The [Dockerfile](docker/Dockerfile) builds `make release` directly from
 the [standalone source archive](https://github.com/gpertea/gffcompare/releases/download/v0.12.10/gffcompare-0.12.10.tar.gz)
@@ -235,3 +301,7 @@ Cite Pertea G and Pertea M, [GFF Utilities: GffRead and GffCompare](https://doi.
 F1000Research 9, 304 (2020), [PMID 32489650](https://pubmed.ncbi.nlm.nih.gov/32489650/).
 The [upstream README](https://github.com/gpertea/gffcompare/blob/v0.12.10/README.md)
 links the first article version.
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
