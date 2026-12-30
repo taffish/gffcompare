@@ -8,6 +8,12 @@ GffCompare compares transcript annotations against a reference and can combine m
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+**GffCompare 0.12.10** includes two programs. Select `gffcompare` after the launcher to compare or combine transcript annotations, or `trmap` to report overlaps. In this release, `trmap --self -J` can crash on overlaps that lack `gene_name`.
+
+Both programs can truncate inputs when output paths coincide with them. Reading queries from standard input can crash `trmap`.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
